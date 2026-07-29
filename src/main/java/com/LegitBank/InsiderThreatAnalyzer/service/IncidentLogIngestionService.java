@@ -7,6 +7,8 @@ import com.LegitBank.InsiderThreatAnalyzer.model.TrellixIncidentLog;
 import com.LegitBank.InsiderThreatAnalyzer.model.WeeklyIncidentBucket;
 import com.LegitBank.InsiderThreatAnalyzer.util.DateUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Service;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
