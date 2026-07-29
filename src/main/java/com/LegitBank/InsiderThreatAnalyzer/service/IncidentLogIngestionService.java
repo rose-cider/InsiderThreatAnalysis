@@ -35,41 +35,39 @@ public class IncidentLogIngestionService {
         this.appConfig = appConfig;
     }
 
-    public List<WeeklyIncidentBucket> loadWeeklyBuckets() throws Exception {
+public List<WeeklyIncidentBucket> loadWeeklyBuckets() throws Exception {
 
         String dirPath = appConfig.getLogsDirectory();
         ZoneId zoneId = ZoneId.of(appConfig.getTimezone());
 
         log.info("Loading incident logs from: {}", dirPath);
 
-        File dir = new File(dirPath);
+        PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
+        Resource[] resources;
 
-        if (!dir.exists()) {
-            log.error("Log directory does not exist: {}", dir.getAbsolutePath());
+        try {
+            resources = resolver.getResources(dirPath + "/*.{csv,log}");
+        } catch (Exception e) {
+            log.error("Failed to resolve log resources from {}", dirPath, e);
             return Collections.emptyList();
         }
 
-        File[] files = dir.listFiles((d, name)
-                -> name.toLowerCase().endsWith(".csv")
-                || name.toLowerCase().endsWith(".log")
-        );
-
-        if (files == null || files.length == 0) {
-            log.warn("No CSV or LOG files found in {}", dir.getAbsolutePath());
+        if (resources.length == 0) {
+            log.warn("No CSV or LOG files found in {}", dirPath);
             return Collections.emptyList();
         }
 
-        log.info("Found {} log files", files.length);
+        log.info("Found {} log files", resources.length);
 
         List<TrellixIncidentLog> allIncidents = new ArrayList<>();
 
-        for (File file : files) {
+        for (Resource resource : resources) {
 
-            log.info("Reading file: {}", file.getName());
+            log.info("Reading file: {}", resource.getFilename());
 
             try (BufferedReader br = new BufferedReader(
                     new InputStreamReader(
-                            new FileInputStream(file),
+                            resource.getInputStream(),
                             StandardCharsets.UTF_8))) {
 
                 CSVParser parser = CSVFormat.DEFAULT
